@@ -5,7 +5,8 @@ from pathlib import Path
 
 from scenes import Component, Entity, Scene, SceneContext, System, Vector3
 
-USD_SCENE = Path(__file__).resolve().parents[1] / "assets" / "SolarSystem.usda"
+ASSETS = Path(__file__).resolve().parents[1] / "assets"
+USD_SCENE = ASSETS / "SolarSystem.usda"
 # Seconds per orbit, shortened for the demo. The Sun stays at the origin.
 PERIODS = {
     "Mercury": 6,
@@ -46,5 +47,15 @@ for name, period in PERIODS.items():
         raise ValueError(f"{name} is missing from {USD_SCENE.name}")
     planet.components.set(Orbit(planet, period))
 
+async def add_sky_on_appear() -> None:
+    if system.find("SkySphere") is not None:
+        return
+    sky = await Entity.load(str(ASSETS / "SkySphere.usda"))
+    sky.name = "SkySphere"
+    if system.find("SkySphere") is None:
+        system.add(sky)
+
+
 OrbitSystem.register()
-content = system.background("black")
+# Give the default camera the planet-only scene to frame on first display.
+content = system.on_appear(add_sky_on_appear).background("black")
