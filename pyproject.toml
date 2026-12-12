@@ -1,7 +1,7 @@
 [project]
 name = "solarsystem"
 version = "0.1.0"
-description = ""
+description = "A 3D solar system demo with the Sun and eight textured planets in animated orbits."
 readme = "README.md"
 requires-python = ">=3.15"
 dependencies = []
