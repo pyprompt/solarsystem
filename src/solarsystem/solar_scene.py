@@ -40,49 +40,19 @@ class OrbitSystem(System):
             )
 
 
-root = Entity(name="SolarSystem", path=str(USD_SCENE))
-system = Scene(root)
-for name, period in PERIODS.items():
-    planet = system.find(name)
-    if planet is None:
+scene = Scene(Entity(name="SolarSystem", path=str(USD_SCENE)))
+
+
+def require_entity(name: str) -> Entity:
+    entity = scene.find(name)
+    if entity is None:
         raise ValueError(f"{name} is missing from {USD_SCENE.name}")
+    return entity
+
+
+require_entity("SkySphere").components.set(BackdropComponent())
+for name, period in PERIODS.items():
+    planet = require_entity(name)
     planet.components.set(Orbit(planet, period))
 
-async def add_sky_on_appear() -> None:
-    if system.find("SkySphere") is not None:
-        return
-    sky = await Entity.load(str(ASSETS / "SkySphere.usda"))
-    sky.name = "SkySphere"
-    # Debug (#239): the sky is the scene's surroundings, hidden where it's fitted.
-    sky.components.set(BackdropComponent())
-    if system.find("SkySphere") is None:
-        system.add(sky)
-    debug_sky("after on_appear added it")
-
-
-def debug_sky(when: str) -> None:
-    """Prints where the sky stands, for #239."""
-    sky = system.find("SkySphere")
-    print(f"[sky] {when}: {sky}, enabled: {sky and sky.is_enabled}, "
-          f"backdrop: {sky is not None and BackdropComponent in sky.components}")
-
-
 OrbitSystem.register()
-# Give the default camera the planet-only scene to frame on first display.
-content = system.on_appear(add_sky_on_appear).background("black")
-
-
-class SkyDebugSystem(System):
-    """Prints the sky's state every 2 seconds, for #239."""
-
-    def __init__(self) -> None:
-        self.elapsed = 0.0
-
-    def update(self, context: SceneContext) -> None:
-        self.elapsed += context.delta_time
-        if self.elapsed >= 2:
-            self.elapsed = 0
-            debug_sky("every 2 s")
-
-
-SkyDebugSystem.register()
