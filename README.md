@@ -15,3 +15,12 @@ build()
 ```
 
 The builder uses `usdkit` and downloads any missing textures from [Solar System Scope](https://www.solarsystemscope.com/textures/). The textures are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
+## Widget
+
+Today's planet positions on the Home Screen: the Sun, eight orbits and a dot for each planet where it is now, seen from above.
+
+1. Run the project once.
+2. Leave PyPrompt, long-press the Home Screen, add the PyPrompt widget and choose Solar System.
+
+`src/solar_widget.py` works the positions out from the date alone, with JPL's [approximate orbital elements](https://ssd.jpl.nasa.gov/planets/approx_pos.html), so it needs no network. The orbits are evenly spaced, not to scale.
