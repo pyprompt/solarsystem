@@ -107,6 +107,23 @@ jobs:
             /usr/libexec/PlistBuddy -c Print "$RUNNER_TEMP/export/DistributionSummary.plist" | grep -E 'profileName|identifier|type' | sort -u
           fi
 
+      - name: Signature
+        if: env.HAS_KEY == 'true' && always()
+        run: |
+          security find-identity -v -p codesigning || true
+          for app in "$RUNNER_TEMP/App.xcarchive/Products/Applications/"*.app; do
+            codesign -dvv "$app" 2>&1 | grep -E 'Authority|TeamIdentifier|Signature=|Format' || true
+            codesign --verify --deep --strict --verbose=2 "$app" 2>&1 | tail -3 || true
+          done
+          if ls "$RUNNER_TEMP/export/"*.ipa >/dev/null 2>&1; then
+            mkdir -p "$RUNNER_TEMP/ipa" && unzip -q -o "$RUNNER_TEMP/export/"*.ipa -d "$RUNNER_TEMP/ipa"
+            for app in "$RUNNER_TEMP/ipa/Payload/"*.app; do
+              codesign -dvv "$app" 2>&1 | grep -E 'Authority|TeamIdentifier|Signature=' || true
+              codesign --verify --deep --strict --verbose=2 "$app" 2>&1 | tail -3 || true
+              codesign -dvv "$app/Frameworks/PyPromptRuntime.framework" 2>&1 | grep -E 'Authority|Signature=' || true
+            done
+          fi
+
       - name: Remove the key
         if: always()
         run: rm -f "$RUNNER_TEMP/AuthKey.p8"
