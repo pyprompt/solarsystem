@@ -15,3 +15,7 @@ build()
 ```
 
 The builder uses `usdkit` and downloads any missing textures from [Solar System Scope](https://www.solarsystemscope.com/textures/). The textures are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
+## TestFlight
+
+`.github/workflows/testflight.yml` builds this demo as its own iOS app with `pyprompt build` and uploads it to internal TestFlight. It runs only when started by hand, with signing secrets in a protected environment.
