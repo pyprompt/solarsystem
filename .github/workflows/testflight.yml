@@ -63,6 +63,14 @@ jobs:
           umask 077
           printf '%s\n' "$ASC_KEY_P8" > "$RUNNER_TEMP/AuthKey.p8"
 
+      - name: Apple intermediates
+        if: env.HAS_KEY == 'true'
+        run: |
+          for c in AppleWWDRCAG3 AppleWWDRCAG6; do
+            curl -fsSL "https://www.apple.com/certificateauthority/$c.cer" -o "$RUNNER_TEMP/$c.cer"
+            sudo security add-certificates -k /Library/Keychains/System.keychain "$RUNNER_TEMP/$c.cer" || true
+          done
+
       - name: Archive
         if: env.HAS_KEY == 'true'
         env:
@@ -71,9 +79,7 @@ jobs:
         run: |
           xcodebuild -quiet -project "$PROJECT" -scheme "$SCHEME" -configuration Release \
             -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/App.xcarchive" \
-            -derivedDataPath "$RUNNER_TEMP/dd" -allowProvisioningUpdates \
-            -authenticationKeyPath "$RUNNER_TEMP/AuthKey.p8" \
-            -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
+            -derivedDataPath "$RUNNER_TEMP/dd" CODE_SIGNING_ALLOWED=NO \
             DEVELOPMENT_TEAM="$TEAM_ID" MARKETING_VERSION="$VERSION" \
             CURRENT_PROJECT_VERSION="${{ github.run_number }}" \
             INFOPLIST_KEY_ITSAppUsesNonExemptEncryption=NO \
@@ -120,6 +126,7 @@ jobs:
             for app in "$RUNNER_TEMP/ipa/Payload/"*.app; do
               codesign -dvv "$app" 2>&1 | grep -E 'Authority|TeamIdentifier|Signature=' || true
               codesign --verify --deep --strict --verbose=2 "$app" 2>&1 | tail -3 || true
+              codesign -d -r- "$app" 2>&1 | tail -2 || true
               codesign -dvv "$app/Frameworks/PyPromptRuntime.framework" 2>&1 | grep -E 'Authority|Signature=' || true
             done
           fi
