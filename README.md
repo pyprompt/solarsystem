@@ -29,4 +29,4 @@ Today's planet positions on the Home Screen, seen from above: a glowing Sun, eig
 
 ## TestFlight
 
-`.github/workflows/testflight.yml` builds this demo as its own iOS app with `pyprompt build` and uploads it to internal TestFlight. It needs only an App Store Connect team key as three environment secrets; each run makes and removes its own signing certificate and profile through the API.
+`.github/workflows/testflight.yml` builds this demo as its own iOS app with `pyprompt build` and uploads it to internal TestFlight. It needs only an App Store Connect team key as three environment secrets; it makes its own signing certificate through the API, keeps it encrypted on the `signing` branch and makes a profile per run.

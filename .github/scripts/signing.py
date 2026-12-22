@@ -1,14 +1,19 @@
-"""Makes a one-run Apple Distribution certificate and App Store profile with the
-App Store Connect API, and removes them again.
+"""Signs with a stored Apple Distribution certificate and a one-run App Store
+profile, both through the App Store Connect API.
 
-    signing.py setup <out dir>     writes key.pem, cert.cer, profile.mobileprovision, ids.json
-    signing.py cleanup <out dir>   revokes the certificate and deletes the profile
+    signing.py setup <out dir> <stored file>   writes key.pem, cert.cer, profile.mobileprovision, ids.json
+    signing.py cleanup <out dir>               deletes the run's profile
 
-The private key is made here and never leaves the runner. Signing locally keeps
-the certificate's name as it is: Apple's cloud signing writes a non-ASCII name in
-another Unicode form, which then fails Apple's signature check.
+The certificate lives encrypted in <stored file> (the repository's `signing`
+branch), with a password derived from the App Store Connect key, so it can be
+public: without the key it's useless. When it's missing, revoked or within 30
+days of expiring, setup makes a new one, revokes the old one and writes the new
+one to <stored file> for the workflow to push. The private key never leaves the
+runner unencrypted. Signing locally keeps the certificate's name as it is:
+Apple's cloud signing writes a non-ASCII name in another Unicode form, which then
+fails Apple's signature check.
 """
-import base64, json, os, subprocess, sys, time, urllib.request, urllib.error
+import base64, datetime, hashlib, io, json, os, subprocess, sys, tarfile, time, urllib.request, urllib.error
 
 API = "https://api.appstoreconnect.apple.com"
 KEY_ID = os.environ["ASC_KEY_ID"]
@@ -35,7 +40,7 @@ def token():
     return f"{head}.{body}.{b64(raw)}"
 
 
-def call(method, path, body=None):
+def call(method, path, body=None, missing_ok=False):
     req = urllib.request.Request(API + path, method=method, data=json.dumps(body).encode() if body else None,
                                  headers={"Authorization": f"Bearer {token()}", "Content-Type": "application/json"})
     try:
@@ -43,20 +48,76 @@ def call(method, path, body=None):
             text = res.read()
             return json.loads(text) if text else {}
     except urllib.error.HTTPError as e:
+        if missing_ok and e.code in (404, 409):
+            return None
         detail = e.read().decode(errors="replace")[:500]
         sys.exit(f"{method} {path.split('?')[0]}: HTTP {e.code} {detail}")
 
 
-def setup(out):
-    os.makedirs(out, exist_ok=True)
+def password():
+    return hashlib.sha256(open(KEY, "rb").read().strip()).hexdigest()
+
+
+def crypt(args, data):
+    return subprocess.run(["openssl", "enc", "-aes-256-cbc", "-pbkdf2", "-iter", "200000", *args,
+                           "-pass", "env:STORE_PASSWORD"], input=data, capture_output=True, check=True,
+                          env={**os.environ, "STORE_PASSWORD": password()}).stdout
+
+
+def load(stored, out):
+    """The stored certificate's id, unpacked into out, or None."""
+    if not os.path.exists(stored) or os.path.getsize(stored) == 0:
+        return None
+    try:
+        data = crypt(["-d"], open(stored, "rb").read())
+    except subprocess.CalledProcessError:
+        print("the stored certificate doesn't decrypt with this key: making a new one")
+        return None
+    with tarfile.open(fileobj=io.BytesIO(data)) as tar:
+        tar.extractall(out, filter="data")
+    return json.load(open(os.path.join(out, "certificate.json")))["id"]
+
+
+def store(stored, out):
+    buffer = io.BytesIO()
+    with tarfile.open(fileobj=buffer, mode="w") as tar:
+        for name in ("key.pem", "cert.cer", "certificate.json"):
+            tar.add(os.path.join(out, name), arcname=name)
+    open(stored, "wb").write(crypt(["-salt"], buffer.getvalue()))
+
+
+def usable(cert_id):
+    cert = call("GET", f"/v1/certificates/{cert_id}", missing_ok=True)
+    if cert is None:
+        return False
+    expires = datetime.datetime.fromisoformat(cert["data"]["attributes"]["expirationDate"].replace("Z", "+00:00"))
+    return expires - datetime.datetime.now(datetime.timezone.utc) > datetime.timedelta(days=30)
+
+
+def new_certificate(out, old_id):
     key, csr = os.path.join(out, "key.pem"), os.path.join(out, "csr.pem")
     subprocess.run(["openssl", "req", "-new", "-newkey", "rsa:2048", "-nodes", "-keyout", key,
                     "-subj", "/CN=PyPrompt CI", "-out", csr], check=True, capture_output=True)
     cert = call("POST", "/v1/certificates", {"data": {"type": "certificates", "attributes": {
         "certificateType": "DISTRIBUTION", "csrContent": open(csr).read()}}})["data"]
-    ids = {"certificate": cert["id"]}
-    json.dump(ids, open(os.path.join(out, "ids.json"), "w"))
+    os.remove(csr)
     open(os.path.join(out, "cert.cer"), "wb").write(base64.b64decode(cert["attributes"]["certificateContent"]))
+    json.dump({"id": cert["id"]}, open(os.path.join(out, "certificate.json"), "w"))
+    if old_id:
+        call("DELETE", f"/v1/certificates/{old_id}", missing_ok=True)
+        print(f"revoked the old certificate {old_id}")
+    return cert["id"]
+
+
+def setup(out, stored):
+    os.makedirs(out, exist_ok=True)
+    cert_id = load(stored, out)
+    if cert_id and usable(cert_id):
+        print(f"stored certificate {cert_id}")
+    else:
+        cert_id = new_certificate(out, cert_id)
+        store(stored, out)
+        print(f"new certificate {cert_id}, stored for the next runs")
 
     found = call("GET", f"/v1/bundleIds?filter[identifier]={BUNDLE_ID}&limit=200")["data"]
     bundle = next(b for b in found if b["attributes"]["identifier"] == BUNDLE_ID)
@@ -64,25 +125,19 @@ def setup(out):
     profile = call("POST", "/v1/profiles", {"data": {"type": "profiles", "attributes": {
         "name": name, "profileType": "IOS_APP_STORE"}, "relationships": {
         "bundleId": {"data": {"type": "bundleIds", "id": bundle["id"]}},
-        "certificates": {"data": [{"type": "certificates", "id": cert["id"]}]}}}})["data"]
-    ids.update(profile=profile["id"], profile_name=name)
-    json.dump(ids, open(os.path.join(out, "ids.json"), "w"))
+        "certificates": {"data": [{"type": "certificates", "id": cert_id}]}}}})["data"]
+    json.dump({"profile": profile["id"], "profile_name": name}, open(os.path.join(out, "ids.json"), "w"))
     open(os.path.join(out, "profile.mobileprovision"), "wb").write(
         base64.b64decode(profile["attributes"]["profileContent"]))
-    os.remove(csr)
-    print(f"certificate {cert['id']}, profile {profile['id']} ({name})")
+    print(f"profile {profile['id']} ({name})")
 
 
 def cleanup(out):
     path = os.path.join(out, "ids.json")
-    if not os.path.exists(path):
-        return
-    ids = json.load(open(path))
-    if "profile" in ids:
-        call("DELETE", f"/v1/profiles/{ids['profile']}")
-    call("DELETE", f"/v1/certificates/{ids['certificate']}")
-    print("removed the run's certificate and profile")
+    if os.path.exists(path):
+        call("DELETE", f"/v1/profiles/{json.load(open(path))['profile']}", missing_ok=True)
+        print("deleted the run's profile")
 
 
 if __name__ == "__main__":
-    {"setup": setup, "cleanup": cleanup}[sys.argv[1]](sys.argv[2])
+    {"setup": setup, "cleanup": cleanup}[sys.argv[1]](*sys.argv[2:])

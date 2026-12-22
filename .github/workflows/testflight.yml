@@ -15,7 +15,7 @@ on:
     branches: [testflight-poc]
 
 permissions:
-  contents: read
+  contents: write  # pushes the encrypted certificate to the signing branch
 
 concurrency: testflight
 
@@ -71,8 +71,8 @@ jobs:
             INFOPLIST_KEY_NSCameraUsageDescription="Shows the solar system in your room." \
             archive
 
-      # A certificate and profile for this run only, made and removed through
-      # the API: nothing to store, and the private key never leaves the runner.
+      # The distribution certificate is kept encrypted on the `signing` branch
+      # and made again only when it's gone or expiring; the profile is per run.
       - name: Signing identity
         if: env.HAS_KEY == 'true'
         env:
@@ -84,7 +84,18 @@ jobs:
             curl -fsSL "https://www.apple.com/certificateauthority/$c.cer" -o "$RUNNER_TEMP/$c.cer"
             sudo security add-certificates -k /Library/Keychains/System.keychain "$RUNNER_TEMP/$c.cer" || true
           done
-          python .github/scripts/signing.py setup "$SIGNING"
+          STORED="$RUNNER_TEMP/certificate.enc"
+          git fetch -q --depth 1 origin signing 2>/dev/null && git show FETCH_HEAD:certificate.enc > "$STORED" || : > "$STORED"
+          cp "$STORED" "$STORED.before"
+          python .github/scripts/signing.py setup "$SIGNING" "$STORED"
+          if ! cmp -s "$STORED" "$STORED.before"; then
+            STORE="$RUNNER_TEMP/store"; rm -rf "$STORE"; mkdir -p "$STORE"; cd "$STORE"
+            git init -q -b signing && cp "$STORED" certificate.enc
+            printf 'The TestFlight workflow keeps its Apple Distribution certificate here, encrypted with a password derived from the App Store Connect key.\nDelete this branch to make the next run create a new one.\n' > README.md
+            git add . && git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -qm "Distribution certificate for TestFlight builds"
+            git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" signing
+            cd "$GITHUB_WORKSPACE"
+          fi
           KCPW=$(uuidgen)
           security create-keychain -p "$KCPW" "$KEYCHAIN"
           security set-keychain-settings -lut 3600 "$KEYCHAIN"
