@@ -4,7 +4,6 @@ A PyPrompt demo to read as much as to run: the Sun and eight textured planets in
 
 - **Everywhere**: drag to look around. On Vision Pro the solar system stands in a volume.
 - **iPhone and iPad**: the AR button in the toolbar puts the solar system in your room, without its starry sky. The round button at the bottom resets its position: it brings it back in front of the camera.
-- **Home Screen**: a widget with today's planet positions, from the same data as the 3D scene.
 
 The sizes, distances and speeds are made up so everything fits in one view. The angles are real.
 
@@ -12,20 +11,17 @@ The sizes, distances and speeds are made up so everything fits in one view. The 
 
 Open the project in PyPrompt 2.5.1 or later and press **Run**. The models and textures are included, so it needs no network.
 
-For the widget, run the project once, then long-press the Home Screen, add the PyPrompt widget and choose Solar System.
-
 ## Project map
 
 | File | What it holds |
 | --- | --- |
-| [`pyproject.toml`](pyproject.toml) | The app's name, icon and platforms, and which module is the widget. |
+| [`pyproject.toml`](pyproject.toml) | The app's name, icon and platforms. |
 | [`src/solarsystem/__main__.py`](src/solarsystem/__main__.py) | Where Run starts: builds the scene, shows the window. |
-| [`src/solarsystem/planets.py`](src/solarsystem/planets.py) | The planets' data and today's positions. Shared with the widget. |
+| [`src/solarsystem/planets.py`](src/solarsystem/planets.py) | The planets' data and today's positions. |
 | [`src/solarsystem/scene.py`](src/solarsystem/scene.py) | Loads the models, marks the sky, gives each planet an orbit. |
 | [`src/solarsystem/orbits.py`](src/solarsystem/orbits.py) | The `Orbit` component and the `OrbitSystem` that moves the planets. |
 | [`src/solarsystem/ar.py`](src/solarsystem/ar.py) | Into AR and back: size and place. |
 | [`src/solarsystem/toolbar.py`](src/solarsystem/toolbar.py) | The AR button in the toolbar and the Reset position button over the scene. |
-| [`src/solar_widget.py`](src/solar_widget.py) | The Home Screen widget. |
 | [`src/assets/SolarSystem.usda`](src/assets/SolarSystem.usda) | The 3D layout, as text: sky, Sun and planets. |
 
 Each file starts with a comment on what it's for. A good reading order is the one below.
@@ -86,23 +82,9 @@ sequenceDiagram
 
 The angle advances by `context.delta_time`, the seconds since the last frame, so the speed doesn't depend on the frame rate. See [`orbits.py`](src/solarsystem/orbits.py).
 
-### 4. One table, two pictures
+### 4. Where the planets are today
 
-The widget and the 3D scene share [`planets.py`](src/solarsystem/planets.py): the planets' names, colours and orbits, and `longitude()`, which works out a planet's angle around the Sun for a date from JPL's [approximate orbital elements](https://ssd.jpl.nasa.gov/planets/approx_pos.html). So a planet is at the same angle in both, counted counterclockwise from the right, seen from above.
-
-```mermaid
-flowchart TD
-    A["planets.py"] --> B["PLANETS"]
-    A --> C["longitude(planet, date)"]
-    B --> D["solar_widget.py"]
-    C --> D
-    B --> E["scene.py"]
-    C --> E
-    D --> F["Flat map: x, y"]
-    E --> G["3D orbit: x, z"]
-```
-
-`planets.py` imports only the standard library. That's a rule, not an accident: the widget runs in a process without `scenes`, so nothing it imports may import `scenes`.
+[`planets.py`](src/solarsystem/planets.py) holds the planets' names and orbits, and `longitude()`, which works out a planet's angle around the Sun for a date from JPL's [approximate orbital elements](https://ssd.jpl.nasa.gov/planets/approx_pos.html). The angle counts counterclockwise, seen from above.
 
 ### 5. The AR controls
 
@@ -128,33 +110,11 @@ flowchart TD
 - **In front of the camera.** The room's coordinates start where the device is when AR starts, so a fixed place ahead of the origin puts the solar system in front of you at first. For Reset position, an empty entity rides on the phone with `AnchorComponent.head()`, and a child of it marks a spot 1 m ahead and 25 cm lower. Reset moves the solar system to where that marker is now (`bounds().center`, its place in the scene). The solar system itself is never anchored to the phone, or it would be carried around with it.
 - **No scene camera.** The scene has no camera of its own, in the USD file or in Python. A scene that has one keeps drawing from it in AR, and the planets stick to the screen; taking it out or disabling it while AR is on doesn't help. So outside AR the view frames the scene with its own camera, level with the Sun; drag to look down on the orbits.
 
-### 6. The widget
-
-`[tool.pyprompt] widget = "solar_widget"` names the module. PyPrompt copies the project to the widget, which imports the module in its own small Python and calls `widget()` about every 30 minutes.
-
-```mermaid
-sequenceDiagram
-    participant H as Home Screen
-    participant W as PyPrompt widget
-    participant M as solar_widget.py
-    participant P as planets.py
-    H->>W: time to refresh
-    W->>M: widget()
-    M->>P: longitude(planet, now)
-    P-->>M: degrees
-    M-->>W: a views view
-    W-->>H: drawn once
-```
-
-[`solar_widget.py`](src/solar_widget.py) draws a glowing Sun, eight evenly spaced orbits and each planet where it is now, on a night sky, with a few dozen `views` shapes and no images, to keep the widget's memory low. Jupiter and Saturn are the largest dots, and Saturn wears its ring.
-
-`widget(size)` gets the widget's size from PyPrompt 2.5.2, which also offers large and, on iPad and Mac, extra large widgets, with the date and a legend. PyPrompt 2.5.1 calls `widget()` without one and offers small and medium; there both show the map alone.
-
 ## Things to try
 
 - Change a `period` in [`planets.py`](src/solarsystem/planets.py) and run again.
 - Give the Sun a spin: write a `Spin` component and a system for it, next to `Orbit`.
-- Change `AR_SCALE` or `AR_DISTANCE` in [`ar.py`](src/solarsystem/ar.py) for a solar system that fills the room.
+- Change `AR_SCALE` or `AHEAD` in [`ar.py`](src/solarsystem/ar.py) for a solar system that fills the room.
 
 ## Credits
 
