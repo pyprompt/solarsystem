@@ -13,8 +13,6 @@ way for the room. Two things are left for this module:
 AR only works because the scene has no camera of its own: see `scene.py`.
 """
 
-from math import radians
-
 from scenes import Entity, Quaternion, Scene, Vector3
 from scenes.components import AnchorComponent
 
@@ -26,8 +24,6 @@ AR_SCALE = 0.05
 # Where the Sun goes: 1 m in front of the phone and 25 cm lower, so the whole
 # system is in view and seen from a little above.
 AHEAD = Vector3(0, -0.25, -1.0)
-# Tipped 20° towards the viewer, so the orbits read as circles.
-AR_TILT = radians(20)
 
 
 class ARPlacement:
@@ -56,7 +52,8 @@ class ARPlacement:
         # -Z the way it faces, so AHEAD is in front of it.
         transform = self.content.transform
         transform.translation = AHEAD
-        transform.rotation = Quaternion.from_axis_angle(Vector3.right(), AR_TILT)
+        # Level, as a thing in a room is: you look at it from above yourself.
+        transform.rotation = Quaternion.identity()
         transform.scale = Vector3(AR_SCALE, AR_SCALE, AR_SCALE)
         self.scene.add(self.phone)
         # Last, so the view switches to the camera with everything in place.
