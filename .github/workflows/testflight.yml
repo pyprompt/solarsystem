@@ -32,14 +32,12 @@ jobs:
       HAS_KEY: ${{ secrets.ASC_KEY_P8 != '' }}
       ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
       ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
-      ASC_KEY_PATH: ${{ runner.temp }}/AuthKey.p8
-      SIGNING: ${{ runner.temp }}/signing
-      KEYCHAIN: ${{ runner.temp }}/signing.keychain-db
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Xcode 27.2
         run: |
+          { echo "ASC_KEY_PATH=$RUNNER_TEMP/AuthKey.p8"; echo "SIGNING=$RUNNER_TEMP/signing"; echo "KEYCHAIN=$RUNNER_TEMP/signing.keychain-db"; } >> "$GITHUB_ENV"
           sudo xcode-select -s /Applications/Xcode_27.2.app
           xcodebuild -version
 
