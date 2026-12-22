@@ -1,6 +1,6 @@
 [project]
 name = "solarsystem"
-version = "0.1.2"
+version = "0.1.4"
 description = "A 3D solar system demo with the Sun and eight textured planets in animated orbits."
 readme = "README.md"
 requires-python = ">=3.15"
@@ -10,4 +10,6 @@ dependencies = []
 name = "Solar System"
 color = "indigo"
 icon = "AppIcon.png"
+requires-version = ">=2.5.1"
 platforms = ["ios", "mac", "vision", "clip"]
+widget = "solar_widget"
