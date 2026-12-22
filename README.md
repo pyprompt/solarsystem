@@ -18,4 +18,4 @@ The builder uses `usdkit` and downloads any missing textures from [Solar System 
 
 ## TestFlight
 
-`.github/workflows/testflight.yml` builds this demo as its own iOS app with `pyprompt build` and uploads it to internal TestFlight. It runs only when started by hand, with signing secrets in a protected environment.
+`.github/workflows/testflight.yml` builds this demo as its own iOS app with `pyprompt build` and uploads it to internal TestFlight. It needs only an App Store Connect team key as three environment secrets; each run makes and removes its own signing certificate and profile through the API.
