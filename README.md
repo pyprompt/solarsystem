@@ -118,15 +118,15 @@ flowchart TD
     D --> K["Sun to the marker on the phone"]
     K --> F
     F -- "AR button" --> G["exit()"]
-    G --> H["Full size, overview tilt"]
+    G --> H["Full size, at the origin"]
     H --> I["scene.ar = False"]
     I --> A
 ```
 
 - **`scene.ar = True`** draws the scene over the camera's picture, in the room's coordinates (1 unit is 1 m), and hides backdrops: the sky makes way for the room.
-- **Size and place.** The model is 17 m across. In AR it's shrunk to 5% (about 83 cm) and put 1 m in front of the camera, 25 cm lower. It lies level, without the overview's tilt: you look down on it yourself.
+- **Size and place.** The model is 17 m across. In AR it's shrunk to 5% (about 83 cm) and put 1 m in front of the camera, 25 cm lower.
 - **In front of the camera.** The room's coordinates start where the device is when AR starts, so a fixed place ahead of the origin puts the solar system in front of you at first. For Reset position, an empty entity rides on the phone with `AnchorComponent.head()`, and a child of it marks a spot 1 m ahead and 25 cm lower. Reset moves the solar system to where that marker is now (`bounds().center`, its place in the scene). The solar system itself is never anchored to the phone, or it would be carried around with it.
-- **No scene camera.** The scene has no camera of its own, in the USD file or in Python. A scene that has one keeps drawing from it in AR, and the planets stick to the screen; taking it out or disabling it while AR is on doesn't help. So outside AR the view frames the scene with its own camera, from the side, and [`scene.py`](src/solarsystem/scene.py) tips the solar system 35° towards you instead of raising a camera.
+- **No scene camera.** The scene has no camera of its own, in the USD file or in Python. A scene that has one keeps drawing from it in AR, and the planets stick to the screen; taking it out or disabling it while AR is on doesn't help. So outside AR the view frames the scene with its own camera, level with the Sun; drag to look down on the orbits.
 
 ### 6. The widget
 

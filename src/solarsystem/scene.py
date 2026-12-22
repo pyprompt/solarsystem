@@ -7,15 +7,14 @@ one binary `.usd` file for each. Python only adds behaviour on top.
 There is no camera in the file or here, on purpose. A scene without one is
 framed by its view: the view measures the content, leaving the sky out, and
 puts its own camera far enough back to show all of it, level with the Sun.
-A scene camera would look better placed, but a scene that has one keeps
-drawing from it in AR, and the planets stay glued to the screen.
+Dragging moves that camera around, to look down on the orbits. A scene with
+a camera of its own keeps drawing from it in AR, and the planets stay glued
+to the screen.
 """
 
-import platform
-from math import radians
 from pathlib import Path
 
-from scenes import Entity, Quaternion, Scene, Vector3
+from scenes import Entity, Scene
 from scenes.components import BackdropComponent
 
 from solarsystem.orbits import Orbit, OrbitSystem, position
@@ -23,8 +22,6 @@ from solarsystem.planets import PLANETS, longitude, now
 
 ASSETS = Path(__file__).resolve().parents[1] / "assets"
 USD_SCENE = ASSETS / "SolarSystem.usda"
-# How far the solar system is tipped towards the viewer, far side up.
-OVERVIEW_TILT = radians(35)
 
 
 def build_scene() -> tuple[Scene, Entity]:
@@ -36,27 +33,10 @@ def build_scene() -> tuple[Scene, Entity]:
     # Loading a USD file gives one entity with the file's prims as its
     # descendants, each under the name it has in the file.
     solar_system = Entity(name="SolarSystem", path=str(USD_SCENE))
-    # Before the scene first shows: its view frames the content once, as it is then.
-    solar_system.transform.rotation = overview_rotation()
     scene = Scene(solar_system)
     mark_sky_as_backdrop(scene)
     start_orbits(scene)
     return scene, solar_system
-
-
-def overview_rotation() -> Quaternion:
-    """How the solar system is turned outside AR, so the orbits show as ovals.
-
-    The view's own camera looks at the content from the side, where flat
-    orbits are a line. With no camera to raise, the content is tipped instead:
-    35° towards the viewer, the same picture as looking down from 35° up.
-
-    Not on Vision Pro: there you look down at the volume yourself, and a
-    tipped solar system would only look crooked.
-    """
-    if platform.system() == "visionOS":
-        return Quaternion.identity()
-    return Quaternion.from_axis_angle(Vector3.right(), OVERVIEW_TILT)
 
 
 def require_entity(scene: Scene, name: str) -> Entity:

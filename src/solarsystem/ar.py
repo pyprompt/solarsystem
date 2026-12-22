@@ -13,10 +13,8 @@ way for the room. Two things are left for this module:
 AR only works because the scene has no camera of its own: see `scene.py`.
 """
 
-from scenes import Entity, Quaternion, Scene, Vector3
+from scenes import Entity, Scene, Vector3
 from scenes.components import AnchorComponent
-
-from solarsystem.scene import overview_rotation
 
 # 5% of the model's size: Neptune's orbit, 16.6 m across, becomes 83 cm, and
 # the Sun a 7 cm ball.
@@ -52,8 +50,6 @@ class ARPlacement:
         # -Z the way it faces, so AHEAD is in front of it.
         transform = self.content.transform
         transform.translation = AHEAD
-        # Level, as a thing in a room is: you look at it from above yourself.
-        transform.rotation = Quaternion.identity()
         transform.scale = Vector3(AR_SCALE, AR_SCALE, AR_SCALE)
         self.scene.add(self.phone)
         # Last, so the view switches to the camera with everything in place.
@@ -66,7 +62,6 @@ class ARPlacement:
         self.scene.remove(self.phone)
         transform = self.content.transform
         transform.translation = Vector3.zero()
-        transform.rotation = overview_rotation()
         transform.scale = Vector3.one()
         self.scene.ar = False
 
