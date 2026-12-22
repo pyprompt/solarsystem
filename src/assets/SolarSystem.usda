@@ -7,18 +7,6 @@
 
 def Xform "SolarSystem"
 {
-    # Start inside the sky sphere instead of framing its outer bounds.
-    def Camera "Overview"
-    {
-        float focalLength = 21
-        float horizontalAperture = 24
-        float verticalAperture = 24
-        float2 clippingRange = (0.01, 200)
-        double3 xformOp:translate = (0, 13, 19)
-        float xformOp:rotateX = -34.38
-        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX"]
-    }
-
     def Xform "SkySphere" (
         prepend references = @./SkySphere.usd@
     ) {}
