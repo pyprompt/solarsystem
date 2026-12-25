@@ -140,14 +140,14 @@ A window's `presentation` says how it stands on Vision Pro: `Volume()` is a 3D w
 ```mermaid
 flowchart TD
     A["Volume, 1.4 m wide"] -- "Immersive button" --> B["enter()"]
-    B --> C["Sun ahead of you, full size"]
+    B --> C["Sun ahead of you, full size, orbits below your eyes"]
     C -- "Exit or the Digital Crown" --> D["on_close: leave()"]
     D --> E["Back at the origin"]
     E --> A
 ```
 
 - **One scene, two windows.** A scene is only ever in one place: the window that shows it last has it. Nothing is loaded twice.
-- **Size.** A volume shrinks its scene to fit. The immersive scene doesn't, so the planets have their full size there.
+- **Size.** A volume shrinks its scene to fit, and centers it. There the orbits tilt toward you, so they show as rings. The immersive scene doesn't, so the planets have their full size there.
 - **`on_close`** runs however the immersive scene closes, so Exit and the Digital Crown both bring the volume back.
 
 ### 7. The widget

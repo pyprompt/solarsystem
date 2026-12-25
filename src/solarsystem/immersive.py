@@ -7,16 +7,20 @@ it has its full size: 17 m across, under the starfield. The volume closes, and
 opens again when the room closes.
 """
 
+from math import radians
+
 from scenes import Entity, Scene, Vector3
-from views import Button, Edges, Immersive, Volume, Window
+from views import Button, Immersive, Volume, Window
 
 # Where the Sun goes. The room's coordinates start on the floor below you, -Z
-# the way you face: 4.5 m ahead, and high enough for the planets to pass over
-# your head rather than through it.
-SUN_IN_ROOM = Vector3(0, 2.4, -4.5)
+# the way you face: 4.5 m ahead, and low enough to look down on the orbits.
+SUN_IN_ROOM = Vector3(0, 0.6, -4.5)
 
 # In metres. The scene shrinks to the volume's smallest side, so it's a cube.
 VOLUME_SIZE = Vector3(1.4, 1.4, 1.4)
+
+# In the volume, tilted toward you: from the side, the orbits would be lines.
+TILT = radians(25)
 
 
 class ImmersiveMode:
@@ -24,23 +28,28 @@ class ImmersiveMode:
 
     def __init__(self, scene: Scene, solar_system: Entity) -> None:
         self.solar_system = solar_system
+        self.stand_in_volume()
         button = Button("Immersive", action=self.enter)
         self.volume = Window(scene.toolbar(button), presentation=Volume(VOLUME_SIZE))
         # `on_close` runs however the room closes: by its button, or by the Digital Crown.
         self.room = Window(scene, presentation=Immersive(), on_close=self.leave)
-        # Beside a scene, other views become a panel in front of you, above eye
-        # level. The space over the button moves it down, clear of the Sun.
-        self.room.add(Button("Exit", action=self.room.close).padding(1200, Edges.TOP))
+        # Beside a scene, other views become a panel in front of you, above eye level.
+        self.room.add(Button("Exit", action=self.room.close))
 
     def show(self) -> None:
         self.volume.show()
 
     def enter(self) -> None:
         self.solar_system.transform.translation = SUN_IN_ROOM
+        self.solar_system.transform.rotation.pitch = 0
         self.room.show()
         self.volume.close()
 
     def leave(self) -> None:
         """Back into the volume, which shrinks the scene to fit by itself."""
-        self.solar_system.transform.translation = Vector3.zero()
+        self.stand_in_volume()
         self.volume.show()
+
+    def stand_in_volume(self) -> None:
+        self.solar_system.transform.translation = Vector3.zero()
+        self.solar_system.transform.rotation.pitch = TILT
