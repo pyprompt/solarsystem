@@ -2,26 +2,35 @@
 
 A PyPrompt demo to read as much as to run: the Sun and eight textured planets in 3D, each starting where it is today and orbiting from there.
 
-- **Everywhere**: drag to look around. On Vision Pro the solar system stands in a volume.
+- **iPhone, iPad and Mac**: drag to look around.
+- **Vision Pro**: the solar system stands in a volume. Its Immersive button puts you inside it, at full size under the stars, and Exit brings the volume back.
 - **iPhone and iPad**: the AR button in the toolbar puts the solar system in your room, without its starry sky. The round button at the bottom resets its position: it brings it back in front of the camera.
+- **Apple Watch**: the planets move around the Sun on a flat map, as there are no 3D scenes on the watch.
+- **Home Screen**: a widget with today's planet positions, on the same map and from the same data as the 3D scene.
 
 The sizes, distances and speeds are made up so everything fits in one view. The angles are real.
 
 ## Run it
 
-Open the project in PyPrompt 2.5.1 or later and press **Run**. The models and textures are included, so it needs no network.
+Open the project in PyPrompt 2.6 or later and press **Run**. The models and textures are included, so it needs no network.
+
+For the widget, run the project once, then long-press the Home Screen, add the PyPrompt widget and choose Solar System.
 
 ## Project map
 
 | File | What it holds |
 | --- | --- |
-| [`pyproject.toml`](pyproject.toml) | The app's name, icon and platforms. |
-| [`src/solarsystem/__main__.py`](src/solarsystem/__main__.py) | Where Run starts: builds the scene, shows the window. |
-| [`src/solarsystem/planets.py`](src/solarsystem/planets.py) | The planets' data and today's positions. |
+| [`pyproject.toml`](pyproject.toml) | The app's name, icon and platforms, and which module is the widget. |
+| [`src/solarsystem/__main__.py`](src/solarsystem/__main__.py) | Where Run starts: builds the scene, or the map on Apple Watch, and shows the window. |
+| [`src/solarsystem/planets.py`](src/solarsystem/planets.py) | The planets' data and today's positions. Shared with the widget. |
+| [`src/solarsystem/orbit_map.py`](src/solarsystem/orbit_map.py) | The flat map and its night sky. Shared by the widget and Apple Watch. |
+| [`src/solarsystem/watch.py`](src/solarsystem/watch.py) | The map on Apple Watch, and what moves its planets. |
 | [`src/solarsystem/scene.py`](src/solarsystem/scene.py) | Loads the models, marks the sky, gives each planet an orbit. |
 | [`src/solarsystem/orbits.py`](src/solarsystem/orbits.py) | The `Orbit` component and the `OrbitSystem` that moves the planets. |
 | [`src/solarsystem/ar.py`](src/solarsystem/ar.py) | Into AR and back: size and place. |
+| [`src/solarsystem/immersive.py`](src/solarsystem/immersive.py) | The volume on Vision Pro, and into the immersive scene and back. |
 | [`src/solarsystem/toolbar.py`](src/solarsystem/toolbar.py) | The AR button in the toolbar and the Reset position button over the scene. |
+| [`src/solar_widget.py`](src/solar_widget.py) | The Home Screen widget: the map, the date and a legend for each size. |
 | [`src/assets/SolarSystem.usda`](src/assets/SolarSystem.usda) | The 3D layout, as text: sky, Sun and planets. |
 
 Each file starts with a comment on what it's for. A good reading order is the one below.
@@ -30,7 +39,7 @@ Each file starts with a comment on what it's for. A good reading order is the on
 
 ### 1. Startup
 
-Run executes `solarsystem/__main__.py`. It builds the scene, adds the AR controls where AR works, and shows a window.
+Run executes `solarsystem/__main__.py`. It builds the scene, adds the AR controls where AR works, and shows a window. On Vision Pro [`immersive.py`](src/solarsystem/immersive.py) shows it in a volume, and on Apple Watch the flat map from [`watch.py`](src/solarsystem/watch.py) comes instead.
 
 ```mermaid
 flowchart TD
@@ -43,7 +52,7 @@ flowchart TD
     F --> G
 ```
 
-A `Scene` is both a 3D world and a view, so it goes straight into a `Window`. `Volume()` makes that a 3D window on Vision Pro and changes nothing elsewhere.
+A `Scene` is both a 3D world and a view, so it goes straight into a `Window`.
 
 ### 2. Building the scene
 
@@ -82,9 +91,23 @@ sequenceDiagram
 
 The angle advances by `context.delta_time`, the seconds since the last frame, so the speed doesn't depend on the frame rate. See [`orbits.py`](src/solarsystem/orbits.py).
 
-### 4. Where the planets are today
+### 4. One table, two pictures
 
-[`planets.py`](src/solarsystem/planets.py) holds the planets' names and orbits, and `longitude()`, which works out a planet's angle around the Sun for a date from JPL's [approximate orbital elements](https://ssd.jpl.nasa.gov/planets/approx_pos.html). The angle counts counterclockwise, seen from above.
+The widget and the 3D scene share [`planets.py`](src/solarsystem/planets.py): the planets' names, colours and orbits, and `longitude()`, which works out a planet's angle around the Sun for a date from JPL's [approximate orbital elements](https://ssd.jpl.nasa.gov/planets/approx_pos.html). So a planet is at the same angle in both, counted counterclockwise from the right, seen from above.
+
+```mermaid
+flowchart TD
+    A["planets.py"] --> B["PLANETS"]
+    A --> C["longitude(planet, date)"]
+    B --> D["orbit_map.py"]
+    C --> D
+    B --> E["scene.py"]
+    C --> E
+    D --> F["Flat map: x, y"]
+    E --> G["3D orbit: x, z"]
+```
+
+`planets.py` imports only the standard library. That's a rule, not an accident: the widget runs in a process without `scenes`, so nothing it imports may import `scenes`.
 
 ### 5. The AR controls
 
@@ -109,6 +132,45 @@ flowchart TD
 - **Size and place.** The model is 17 m across. In AR it's shrunk to 5% (about 83 cm) and put 1 m in front of the camera, 25 cm lower.
 - **In front of the camera.** The room's coordinates start where the device is when AR starts, so a fixed place ahead of the origin puts the solar system in front of you at first. For Reset position, an empty entity rides on the phone with `AnchorComponent.head()`, and a child of it marks a spot 1 m ahead and 25 cm lower. Reset moves the solar system to where that marker is now (`bounds().center`, its place in the scene). The solar system itself is never anchored to the phone, or it would be carried around with it.
 - **No scene camera.** The scene has no camera of its own, in the USD file or in Python. A scene that has one keeps drawing from it in AR, and the planets stick to the screen; taking it out or disabling it while AR is on doesn't help. So outside AR the view frames the scene with its own camera, level with the Sun; drag to look down on the orbits.
+
+### 6. Into the scene on Vision Pro
+
+A window's `presentation` says how it stands on Vision Pro: `Volume()` is a 3D window, `Immersive()` is the space around you. [`immersive.py`](src/solarsystem/immersive.py) has one of each, with the same scene.
+
+```mermaid
+flowchart TD
+    A["Volume, 1.4 m wide"] -- "Immersive button" --> B["enter()"]
+    B --> C["Sun ahead of you, full size, orbits below your eyes"]
+    C -- "Exit or the Digital Crown" --> D["on_close: leave()"]
+    D --> E["Back at the origin"]
+    E --> A
+```
+
+- **One scene, two windows.** A scene is only ever in one place: the window that shows it last has it. Nothing is loaded twice.
+- **Size.** A volume shrinks its scene to fit, and centers it. There the orbits tilt toward you, so they show as rings. The immersive scene keeps its size, so the planets have their full size there.
+- **`on_close`** runs however the immersive scene closes, so Exit and the Digital Crown both bring the volume back.
+
+### 7. The widget
+
+`[tool.pyprompt] widget = "solar_widget"` names the module. PyPrompt copies the project to the widget, which imports the module in its own small Python and calls `widget()` about every 30 minutes.
+
+```mermaid
+sequenceDiagram
+    participant H as Home Screen
+    participant W as PyPrompt widget
+    participant M as solar_widget.py
+    participant P as planets.py
+    H->>W: time to refresh
+    W->>M: widget()
+    M->>P: longitude(planet, now)
+    P-->>M: degrees
+    M-->>W: a views view
+    W-->>H: drawn once
+```
+
+[`orbit_map.py`](src/solarsystem/orbit_map.py) draws a glowing Sun, eight evenly spaced orbits and each planet where it is now, on a night sky, for the widget and Apple Watch, with a few dozen `views` shapes and no images, to keep the widget's memory low. Jupiter and Saturn are the largest dots, and Saturn wears its ring.
+
+`widget(size)` gets the widget's size: small shows the map alone, medium, large and, on iPad and Mac, extra large add the date and a legend.
 
 ## Things to try
 

@@ -32,7 +32,7 @@ def position(orbit: Orbit) -> Vector3:
 
     Scenes are Y-up, so the orbits lie flat in the X-Z plane. Seen from above
     with +X to the right, -Z points up the screen: the minus sign makes the
-    angle grow counterclockwise, as longitudes do.
+    angle grow counterclockwise, as longitudes do and as the widget draws them.
     """
     return Vector3(orbit.radius * cos(orbit.angle), 0, -orbit.radius * sin(orbit.angle))
 
