@@ -2,7 +2,8 @@
 
 A PyPrompt demo to read as much as to run: the Sun and eight textured planets in 3D, each starting where it is today and orbiting from there.
 
-- **iPhone, iPad, Mac and Vision Pro**: drag to look around. On Vision Pro the solar system stands in a volume.
+- **iPhone, iPad and Mac**: drag to look around.
+- **Vision Pro**: the solar system stands in a volume. Its Immersive button puts you inside it, at full size under the stars, and Exit brings the volume back.
 - **iPhone and iPad**: the AR button in the toolbar puts the solar system in your room, without its starry sky. The round button at the bottom resets its position: it brings it back in front of the camera.
 - **Apple Watch**: the planets move around the Sun on a flat map, as there are no 3D scenes on the watch.
 - **Home Screen**: a widget with today's planet positions, on the same map and from the same data as the 3D scene.
@@ -27,6 +28,7 @@ For the widget, run the project once, then long-press the Home Screen, add the P
 | [`src/solarsystem/scene.py`](src/solarsystem/scene.py) | Loads the models, marks the sky, gives each planet an orbit. |
 | [`src/solarsystem/orbits.py`](src/solarsystem/orbits.py) | The `Orbit` component and the `OrbitSystem` that moves the planets. |
 | [`src/solarsystem/ar.py`](src/solarsystem/ar.py) | Into AR and back: size and place. |
+| [`src/solarsystem/immersive.py`](src/solarsystem/immersive.py) | The volume on Vision Pro, and into the immersive scene and back. |
 | [`src/solarsystem/toolbar.py`](src/solarsystem/toolbar.py) | The AR button in the toolbar and the Reset position button over the scene. |
 | [`src/solar_widget.py`](src/solar_widget.py) | The Home Screen widget: the map, the date and a legend for each size. |
 | [`src/assets/SolarSystem.usda`](src/assets/SolarSystem.usda) | The 3D layout, as text: sky, Sun and planets. |
@@ -37,7 +39,7 @@ Each file starts with a comment on what it's for. A good reading order is the on
 
 ### 1. Startup
 
-Run executes `solarsystem/__main__.py`. It builds the scene, adds the AR controls where AR works, and shows a window. On Apple Watch it shows the flat map from [`watch.py`](src/solarsystem/watch.py) instead.
+Run executes `solarsystem/__main__.py`. It builds the scene, adds the AR controls where AR works, and shows a window. On Vision Pro [`immersive.py`](src/solarsystem/immersive.py) shows it in a volume, and on Apple Watch the flat map from [`watch.py`](src/solarsystem/watch.py) comes instead.
 
 ```mermaid
 flowchart TD
@@ -50,7 +52,7 @@ flowchart TD
     F --> G
 ```
 
-A `Scene` is both a 3D world and a view, so it goes straight into a `Window`. `Volume()` makes that a 3D window on Vision Pro and changes nothing elsewhere.
+A `Scene` is both a 3D world and a view, so it goes straight into a `Window`.
 
 ### 2. Building the scene
 
@@ -131,7 +133,24 @@ flowchart TD
 - **In front of the camera.** The room's coordinates start where the device is when AR starts, so a fixed place ahead of the origin puts the solar system in front of you at first. For Reset position, an empty entity rides on the phone with `AnchorComponent.head()`, and a child of it marks a spot 1 m ahead and 25 cm lower. Reset moves the solar system to where that marker is now (`bounds().center`, its place in the scene). The solar system itself is never anchored to the phone, or it would be carried around with it.
 - **No scene camera.** The scene has no camera of its own, in the USD file or in Python. A scene that has one keeps drawing from it in AR, and the planets stick to the screen; taking it out or disabling it while AR is on doesn't help. So outside AR the view frames the scene with its own camera, level with the Sun; drag to look down on the orbits.
 
-### 6. The widget
+### 6. Into the scene on Vision Pro
+
+A window's `presentation` says how it stands on Vision Pro: `Volume()` is a 3D window, `Immersive()` is the space around you. [`immersive.py`](src/solarsystem/immersive.py) has one of each, with the same scene.
+
+```mermaid
+flowchart TD
+    A["Volume, 1.4 m wide"] -- "Immersive button" --> B["enter()"]
+    B --> C["Sun ahead of you, full size"]
+    C -- "Exit or the Digital Crown" --> D["on_close: leave()"]
+    D --> E["Back at the origin"]
+    E --> A
+```
+
+- **One scene, two windows.** A scene is only ever in one place: the window that shows it last has it. Nothing is loaded twice.
+- **Size.** A volume shrinks its scene to fit. The immersive scene doesn't, so the planets have their full size there.
+- **`on_close`** runs however the immersive scene closes, so the volume always comes back.
+
+### 7. The widget
 
 `[tool.pyprompt] widget = "solar_widget"` names the module. PyPrompt copies the project to the widget, which imports the module in its own small Python and calls `widget()` about every 30 minutes.
 
