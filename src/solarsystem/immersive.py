@@ -1,10 +1,10 @@
 """The immersive scene on Vision Pro: the volume becomes the room around you.
 
-`Volume()` and `Immersive()` are both windows, and a scene is only ever in one
-place: the window that shows it last has it. So nothing is copied here. The
+`Volume()` and `Immersive()` say how a window shows, and a scene is only ever in
+one place: the window that shows it last has it. So nothing is copied here. The
 Immersive button shows the same scene in a second window, in the room, where
 it has its full size: 17 m across, under the starfield. The volume closes, and
-opens again when the room does.
+opens again when the room closes.
 """
 
 from scenes import Entity, Scene, Vector3
