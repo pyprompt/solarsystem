@@ -2,9 +2,10 @@
 
 A PyPrompt demo to read as much as to run: the Sun and eight textured planets in 3D, each starting where it is today and orbiting from there.
 
-- **Everywhere**: drag to look around. On Vision Pro the solar system stands in a volume.
+- **iPhone, iPad, Mac and Vision Pro**: drag to look around. On Vision Pro the solar system stands in a volume.
 - **iPhone and iPad**: the AR button in the toolbar puts the solar system in your room, without its starry sky. The round button at the bottom resets its position: it brings it back in front of the camera.
-- **Home Screen**: a widget with today's planet positions, from the same data as the 3D scene.
+- **Apple Watch**: the planets move around the Sun on a flat map, as there are no 3D scenes on the watch.
+- **Home Screen**: a widget with today's planet positions, on the same map and from the same data as the 3D scene.
 
 The sizes, distances and speeds are made up so everything fits in one view. The angles are real.
 
@@ -19,13 +20,15 @@ For the widget, run the project once, then long-press the Home Screen, add the P
 | File | What it holds |
 | --- | --- |
 | [`pyproject.toml`](pyproject.toml) | The app's name, icon and platforms, and which module is the widget. |
-| [`src/solarsystem/__main__.py`](src/solarsystem/__main__.py) | Where Run starts: builds the scene, shows the window. |
+| [`src/solarsystem/__main__.py`](src/solarsystem/__main__.py) | Where Run starts: builds the scene, or the map on Apple Watch, and shows the window. |
 | [`src/solarsystem/planets.py`](src/solarsystem/planets.py) | The planets' data and today's positions. Shared with the widget. |
+| [`src/solarsystem/orbit_map.py`](src/solarsystem/orbit_map.py) | The flat map and its night sky. Shared by the widget and Apple Watch. |
+| [`src/solarsystem/watch.py`](src/solarsystem/watch.py) | The map on Apple Watch, and what moves its planets. |
 | [`src/solarsystem/scene.py`](src/solarsystem/scene.py) | Loads the models, marks the sky, gives each planet an orbit. |
 | [`src/solarsystem/orbits.py`](src/solarsystem/orbits.py) | The `Orbit` component and the `OrbitSystem` that moves the planets. |
 | [`src/solarsystem/ar.py`](src/solarsystem/ar.py) | Into AR and back: size and place. |
 | [`src/solarsystem/toolbar.py`](src/solarsystem/toolbar.py) | The AR button in the toolbar and the Reset position button over the scene. |
-| [`src/solar_widget.py`](src/solar_widget.py) | The Home Screen widget. |
+| [`src/solar_widget.py`](src/solar_widget.py) | The Home Screen widget: the map, the date and a legend for each size. |
 | [`src/assets/SolarSystem.usda`](src/assets/SolarSystem.usda) | The 3D layout, as text: sky, Sun and planets. |
 
 Each file starts with a comment on what it's for. A good reading order is the one below.
@@ -34,7 +37,7 @@ Each file starts with a comment on what it's for. A good reading order is the on
 
 ### 1. Startup
 
-Run executes `solarsystem/__main__.py`. It builds the scene, adds the AR controls where AR works, and shows a window.
+Run executes `solarsystem/__main__.py`. It builds the scene, adds the AR controls where AR works, and shows a window. On Apple Watch it shows the flat map from [`watch.py`](src/solarsystem/watch.py) instead.
 
 ```mermaid
 flowchart TD
@@ -94,7 +97,7 @@ The widget and the 3D scene share [`planets.py`](src/solarsystem/planets.py): th
 flowchart TD
     A["planets.py"] --> B["PLANETS"]
     A --> C["longitude(planet, date)"]
-    B --> D["solar_widget.py"]
+    B --> D["orbit_map.py"]
     C --> D
     B --> E["scene.py"]
     C --> E
@@ -146,7 +149,7 @@ sequenceDiagram
     W-->>H: drawn once
 ```
 
-[`solar_widget.py`](src/solar_widget.py) draws a glowing Sun, eight evenly spaced orbits and each planet where it is now, on a night sky, with a few dozen `views` shapes and no images, to keep the widget's memory low. Jupiter and Saturn are the largest dots, and Saturn wears its ring.
+[`orbit_map.py`](src/solarsystem/orbit_map.py) draws a glowing Sun, eight evenly spaced orbits and each planet where it is now, on a night sky, for the widget and Apple Watch, with a few dozen `views` shapes and no images, to keep the widget's memory low. Jupiter and Saturn are the largest dots, and Saturn wears its ring.
 
 `widget(size)` gets the widget's size: small shows the map alone, medium, large and, on iPad and Mac, extra large add the date and a legend.
 

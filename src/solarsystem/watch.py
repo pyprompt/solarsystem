@@ -25,4 +25,4 @@ async def move_planets() -> None:
 # The padding makes the square map low enough to fit under the clock. The
 # background comes last, so that it fills the window.
 content = (orbit_map(1, dots).padding(10, "horizontal").align(Alignment.CENTER)
-           .on_appear(move_planets).background(sky(1).padding(-40)))
+           .on_appear(move_planets).background(sky(1)))

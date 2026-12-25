@@ -31,7 +31,7 @@ def sky(scale: float) -> View:
         Rectangle(SKY, corner_radius=0),
         # A band just above the top edge: only its blurred shadow shows, lighter at the top.
         Rectangle(NEBULA, corner_radius=0).size(Percent(120), Percent(40))
-            .transform(y=Percent(-68))
+            .transform(y=Percent(-71))
             .shadow(radius=50 * scale, color=NEBULA),
     ]
     for x, y, dot, alpha in STARS:

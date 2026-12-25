@@ -79,5 +79,5 @@ def widget(size: WidgetSize) -> View:
     else:
         content = orbit_map(1)
         scale = 1
-    # The sky reaches past the widget's margins to its edges; the widget clips it.
-    return content.align(Alignment.TOP_LEADING).background(sky(scale).padding(-40))
+    # The last background fills the widget to its edges.
+    return content.align(Alignment.TOP_LEADING).background(sky(scale))
