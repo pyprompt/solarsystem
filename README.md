@@ -147,7 +147,7 @@ flowchart TD
 ```
 
 - **One scene, two windows.** A scene is only ever in one place: the window that shows it last has it. Nothing is loaded twice.
-- **Size.** A volume shrinks its scene to fit, and centers it. There the orbits tilt toward you, so they show as rings. The immersive scene doesn't, so the planets have their full size there.
+- **Size.** A volume shrinks its scene to fit, and centers it. There the orbits tilt toward you, so they show as rings. The immersive scene keeps its size, so the planets have their full size there.
 - **`on_close`** runs however the immersive scene closes, so Exit and the Digital Crown both bring the volume back.
 
 ### 7. The widget
