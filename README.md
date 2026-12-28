@@ -116,22 +116,23 @@ flowchart TD
 ```mermaid
 flowchart TD
     A["3D overview"] -- "AR button" --> B["enter()"]
-    B --> C["Shrink, place ahead of room origin"]
-    C --> E["scene.ar = True"]
-    E --> F["In the room"]
+    B --> C["Remove overview camera; move and shrink model in room scene"]
+    C --> E["room.ar = True"]
+    E --> F["Show the room scene"]
     F -- "Reset position" --> D["place_in_front()"]
     D --> K["Sun to the marker on the phone"]
     K --> F
     F -- "AR button" --> G["exit()"]
-    G --> H["Full size, at the origin"]
-    H --> I["scene.ar = False"]
-    I --> A
+    G --> I["room.ar = False"]
+    I --> H["Move full-size model back to overview"]
+    H --> J["Reset and restore overview camera"]
+    J --> A
 ```
 
 - **`scene.ar = True`** draws the scene over the camera's picture, in the room's coordinates (1 unit is 1 m), and hides backdrops: the sky makes way for the room.
 - **Size and place.** The model is 17 m across. In AR it's shrunk to 5% (about 83 cm) and put 1 m in front of the camera, 25 cm lower.
 - **In front of the camera.** The room's coordinates start where the device is when AR starts, so a fixed place ahead of the origin puts the solar system in front of you at first. For Reset position, an empty entity rides on the phone with `AnchorComponent.head()`, and a child of it marks a spot 1 m ahead and 25 cm lower. Reset moves the solar system to where that marker is now (`bounds().center`, its place in the scene). The solar system itself is never anchored to the phone, or it would be carried around with it.
-- **No scene camera.** The scene has no camera of its own, in the USD file or in Python. A scene that has one keeps drawing from it in AR, and the planets stick to the screen; taking it out or disabling it while AR is on doesn't help. So outside AR the view frames the scene with its own camera, level with the Sun; drag to look down on the orbits.
+- **Overview camera.** The regular 3D window starts with a camera looking down on the orbits from 20° above their plane. AR uses a separate scene and the device camera. Exiting AR resets the overview camera to its starting angle and distance before showing it again.
 
 ### 6. Into the scene on Vision Pro
 

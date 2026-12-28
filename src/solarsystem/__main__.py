@@ -11,7 +11,7 @@ if platform.system() == "watchOS":
     Window(content).show()
 else:
     from solarsystem.ar import ARPlacement
-    from solarsystem.scene import build_scene
+    from solarsystem.scene import build_scene, make_overview_camera
     from solarsystem.toolbar import ar_supported, with_ar_controls
 
     scene, solar_system = build_scene()
@@ -22,9 +22,9 @@ else:
 
         ImmersiveMode(scene, solar_system).show()
     else:
-        # A `Scene` is a view as well as a 3D world, so it goes straight into a
-        # window, whose view frames the scene by itself.
+        overview_camera = make_overview_camera()
+        scene.add(overview_camera)
         content = scene
         if ar_supported():
-            content = with_ar_controls(scene, ARPlacement(scene, solar_system))
+            content = with_ar_controls(ARPlacement(scene, solar_system, overview_camera))
         Window(content).show()

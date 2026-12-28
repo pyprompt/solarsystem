@@ -2,20 +2,15 @@
 
 The models and their layout are data, not code: `assets/SolarSystem.usda` is a
 small text file that places the Sun, the planets and the sky, and refers to
-one binary `.usd` file for each. Python only adds behaviour on top.
-
-There is no camera in the file or here, on purpose. A scene without one is
-framed by its view: the view measures the content, leaving the sky out, and
-puts its own camera far enough back to show all of it, level with the Sun.
-Dragging moves that camera around, to look down on the orbits. A scene with
-a camera of its own keeps drawing from it in AR, and the planets stay glued
-to the screen.
+one binary `.usd` file for each. Python adds behaviour and an optional
+camera for the windowed overview.
 """
 
+from math import cos, radians, sin
 from pathlib import Path
 
-from scenes import Entity, Scene
-from scenes.components import BackdropComponent
+from scenes import Entity, Scene, Vector3
+from scenes.components import BackdropComponent, PerspectiveCameraComponent
 
 from solarsystem.orbits import Orbit, OrbitSystem, position
 from solarsystem.planets import PLANETS, longitude, now
@@ -37,6 +32,22 @@ def build_scene() -> tuple[Scene, Entity]:
     mark_sky_as_backdrop(scene)
     start_orbits(scene)
     return scene, solar_system
+
+
+def make_overview_camera() -> Entity:
+    """Start 20° above the orbital plane, with the whole system in view."""
+    camera = Entity(name="OverviewCamera")
+    camera.components.set(PerspectiveCameraComponent())
+    reset_overview_camera(camera)
+    return camera
+
+
+def reset_overview_camera(camera: Entity) -> None:
+    """Restore the same framing used when the window opens."""
+    tilt = radians(20)
+    distance = 38.0
+    camera.transform.translation = Vector3(0, distance * sin(tilt), distance * cos(tilt))
+    camera.look_at(Vector3.zero())
 
 
 def require_entity(scene: Scene, name: str) -> Entity:

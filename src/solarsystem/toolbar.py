@@ -8,7 +8,7 @@ the Reset button is put into and taken out of a stack, and the screen follows.
 import platform
 
 from scenes import Scene
-from views import Alignment, Button, Edges, Font, Image, VStack, View
+from views import Alignment, Button, Edges, Font, Image, VStack, View, ZStack
 
 from solarsystem.ar import ARPlacement
 
@@ -24,9 +24,10 @@ def ar_supported() -> bool:
     return platform.system() in ("iOS", "iPadOS") and Scene.ar_available()
 
 
-def with_ar_controls(scene: Scene, placement: ARPlacement) -> View:
-    """The scene with an AR switch in its window's toolbar, and, while AR is
-    on, a round Reset position button at the bottom."""
+def with_ar_controls(placement: ARPlacement) -> View:
+    """The active scene, an AR switch, and a Reset button while AR is on."""
+
+    viewport = ZStack(placement.active_scene)
 
     def toggle_ar() -> None:
         if placement.is_on:
@@ -37,6 +38,7 @@ def with_ar_controls(scene: Scene, placement: ARPlacement) -> View:
             placement.enter()
             bottom.content.append(reset_button)
             ar_button.label = Image.system("arkit.badge.xmark")
+        viewport.content[0] = placement.active_scene
 
     ar_button = Button(Image.system("arkit"), action=toggle_ar)
     # A button outside a toolbar is a glass capsule around its label. The
@@ -53,7 +55,7 @@ def with_ar_controls(scene: Scene, placement: ARPlacement) -> View:
 
     # Each modifier returns a new view around the one before: the last goes in the window.
     return (
-        scene
+        viewport
             .overlay(bottom, alignment=Alignment.BOTTOM)
             .toolbar(ar_button)
     )
