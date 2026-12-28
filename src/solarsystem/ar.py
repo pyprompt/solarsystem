@@ -50,10 +50,6 @@ class ARPlacement:
     def is_on(self) -> bool:
         return self.room.ar
 
-    @property
-    def active_scene(self) -> Scene:
-        return self.room if self.is_on else self.scene
-
     def enter(self) -> None:
         """Shows the solar system in the room, in front of where AR starts."""
         if self.is_on:

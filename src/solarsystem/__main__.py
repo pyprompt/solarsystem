@@ -25,6 +25,12 @@ else:
         overview_camera = make_overview_camera()
         scene.add(overview_camera)
         content = scene
-        if ar_supported():
-            content = with_ar_controls(ARPlacement(scene, solar_system, overview_camera))
+        if platform.system() != "tvOS":  # Its remote can't tap a planet.
+            from solarsystem.close_up import CloseUp
+
+            close_up = CloseUp(scene, overview_camera)
+            content = close_up.view()
+            if ar_supported():
+                placement = ARPlacement(scene, solar_system, overview_camera)
+                content = with_ar_controls(placement, content, before_ar=close_up.reset)
         Window(content).show()
