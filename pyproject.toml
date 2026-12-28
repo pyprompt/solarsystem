@@ -1,6 +1,6 @@
 [project]
 name = "solarsystem"
-version = "0.2.1"
+version = "0.2.2"
 description = "A 3D solar system demo with the Sun and eight textured planets in animated orbits."
 readme = "README.md"
 requires-python = ">=3.15"
@@ -11,7 +11,7 @@ name = "Solar System"
 color = "indigo"
 icon = "AppIcon.png"
 requires-version = ">=2.6.0"
-platforms = ["ios", "mac", "vision", "watch", "clip"]
+platforms = ["ios", "mac", "vision", "tv", "watch", "clip"]
 widget = "solar_widget"
 
 [tool.pyprompt.usage-descriptions]
