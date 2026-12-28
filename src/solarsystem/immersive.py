@@ -7,8 +7,6 @@ it has its full size: 17 m across, under the starfield. The volume closes, and
 opens again when the room closes.
 """
 
-from math import radians
-
 from scenes import Entity, Scene, Vector3
 from views import Button, Immersive, Volume, Window
 
@@ -19,16 +17,12 @@ SUN_IN_ROOM = Vector3(0, 0.6, -4.5)
 # In metres. The scene shrinks to the volume's smallest side, so it's a cube.
 VOLUME_SIZE = Vector3(1.4, 1.4, 1.4)
 
-# In the volume, tilted toward you: from the side, the orbits would be lines.
-TILT = radians(25)
-
 
 class ImmersiveMode:
     """Moves the solar system between its volume and the room."""
 
     def __init__(self, scene: Scene, solar_system: Entity) -> None:
         self.solar_system = solar_system
-        self.stand_in_volume()
         button = Button("Immersive", action=self.enter)
         self.volume = Window(scene.toolbar(button), presentation=Volume(VOLUME_SIZE))
         # `on_close` runs however the room closes: by its button, or by the Digital Crown.
@@ -41,15 +35,10 @@ class ImmersiveMode:
 
     def enter(self) -> None:
         self.solar_system.transform.translation = SUN_IN_ROOM
-        self.solar_system.transform.rotation.pitch = 0
         self.room.show()
         self.volume.close()
 
     def leave(self) -> None:
         """Back into the volume, which shrinks the scene to fit by itself."""
-        self.stand_in_volume()
-        self.volume.show()
-
-    def stand_in_volume(self) -> None:
         self.solar_system.transform.translation = Vector3.zero()
-        self.solar_system.transform.rotation.pitch = TILT
+        self.volume.show()
