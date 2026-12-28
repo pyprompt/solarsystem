@@ -17,6 +17,8 @@ from solarsystem.planets import PLANETS, longitude, now
 
 ASSETS = Path(__file__).resolve().parents[1] / "assets"
 USD_SCENE = ASSETS / "SolarSystem.usda"
+# Where the camera starts: 38 m from the Sun, 20° above the orbits.
+OVERVIEW = Vector3(0, 38 * sin(radians(20)), 38 * cos(radians(20)))
 
 
 def build_scene() -> tuple[Scene, Entity]:
@@ -44,9 +46,7 @@ def make_overview_camera() -> Entity:
 
 def reset_overview_camera(camera: Entity) -> None:
     """Restore the same framing used when the window opens."""
-    tilt = radians(20)
-    distance = 38.0
-    camera.transform.translation = Vector3(0, distance * sin(tilt), distance * cos(tilt))
+    camera.transform.translation = OVERVIEW
     camera.look_at(Vector3.zero())
 
 

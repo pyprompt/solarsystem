@@ -6,6 +6,7 @@ the Reset button is put into and taken out of a stack, and the screen follows.
 """
 
 import platform
+from collections.abc import Callable
 
 from scenes import Scene
 from views import Alignment, Button, Edges, Font, Image, VStack, View, ZStack
@@ -24,10 +25,10 @@ def ar_supported() -> bool:
     return platform.system() in ("iOS", "iPadOS") and Scene.ar_available()
 
 
-def with_ar_controls(placement: ARPlacement) -> View:
-    """The active scene, an AR switch, and a Reset button while AR is on."""
+def with_ar_controls(placement: ARPlacement, overview: View, before_ar: Callable[[], None]) -> View:
+    """The overview or the room, an AR switch, and a Reset button while AR is on."""
 
-    viewport = ZStack(placement.active_scene)
+    viewport = ZStack(overview)
 
     def toggle_ar() -> None:
         if placement.is_on:
@@ -35,10 +36,11 @@ def with_ar_controls(placement: ARPlacement) -> View:
             bottom.content.clear()
             ar_button.label = Image.system("arkit")
         else:
+            before_ar()
             placement.enter()
             bottom.content.append(reset_button)
             ar_button.label = Image.system("arkit.badge.xmark")
-        viewport.content[0] = placement.active_scene
+        viewport.content[0] = placement.room if placement.is_on else overview
 
     ar_button = Button(Image.system("arkit"), action=toggle_ar)
     # A button outside a toolbar is a glass capsule around its label. The
