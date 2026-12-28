@@ -28,7 +28,7 @@ else:
         if platform.system() != "tvOS":  # Its remote can't tap a planet.
             from solarsystem.close_up import CloseUp
 
-            close_up = CloseUp(scene, overview_camera)
+            close_up = CloseUp(scene, solar_system, overview_camera)
             content = close_up.view()
             if ar_supported():
                 placement = ARPlacement(scene, solar_system, overview_camera)

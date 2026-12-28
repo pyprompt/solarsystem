@@ -2,7 +2,7 @@
 
 A PyPrompt demo to read as much as to run: the Sun and eight textured planets in 3D, each starting where it is today and orbiting from there.
 
-- **iPhone, iPad and Mac**: drag to look around. Tap a planet to fly to it and stay with it on its orbit; Overview takes you back.
+- **iPhone, iPad and Mac**: drag to look around. Tap a planet to fly to it and look around it; Overview takes you back.
 - **Vision Pro**: the solar system stands in a volume. Its Immersive button puts you inside it, at full size under the stars, and Exit brings the volume back.
 - **iPhone and iPad**: the AR button in the toolbar puts the solar system in your room, without its starry sky. The round button at the bottom resets its position: it brings it back in front of the camera.
 - **Apple Watch**: the planets move around the Sun on a flat map, as there are no 3D scenes on the watch.
@@ -27,7 +27,7 @@ For the widget, run the project once, then long-press the Home Screen, add the P
 | [`src/solarsystem/watch.py`](src/solarsystem/watch.py) | The map on Apple Watch, and what moves its planets. |
 | [`src/solarsystem/scene.py`](src/solarsystem/scene.py) | Loads the models, marks the sky, gives each planet an orbit. |
 | [`src/solarsystem/orbits.py`](src/solarsystem/orbits.py) | The `Orbit` component and the `OrbitSystem` that moves the planets. |
-| [`src/solarsystem/close_up.py`](src/solarsystem/close_up.py) | Tap a planet: the camera flies to it and follows it, and back. |
+| [`src/solarsystem/close_up.py`](src/solarsystem/close_up.py) | Tap a planet: the camera flies to it and stays with it, and back. |
 | [`src/solarsystem/ar.py`](src/solarsystem/ar.py) | Into AR and back: size and place. |
 | [`src/solarsystem/immersive.py`](src/solarsystem/immersive.py) | The volume on Vision Pro, and into the immersive scene and back. |
 | [`src/solarsystem/toolbar.py`](src/solarsystem/toolbar.py) | The AR button in the toolbar and the Reset position button over the scene. |
@@ -92,7 +92,7 @@ sequenceDiagram
 
 The angle advances by `context.delta_time`, the seconds since the last frame, so the speed doesn't depend on the frame rate. See [`orbits.py`](src/solarsystem/orbits.py).
 
-The camera uses the same idea. A tap on a planet gives it a `Flight`, and the `FlightSystem` in [`close_up.py`](src/solarsystem/close_up.py) moves it from where it is to a place beside the planet, then keeps it there while the planet moves on. Meanwhile `scene.camera_control` is `None`, so a drag doesn't turn the camera.
+Tapping a planet uses the same idea. `scene.camera_control` turns the camera around the middle of the scene, so [`close_up.py`](src/solarsystem/close_up.py) doesn't move the camera along with the planet: a `FocusSystem` moves the whole solar system, so that the planet stays in the middle. The camera only comes nearer, and a drag turns it around the planet.
 
 ### 4. One table, two pictures
 
