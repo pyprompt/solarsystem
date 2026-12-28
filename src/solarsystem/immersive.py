@@ -30,10 +30,8 @@ class ImmersiveMode:
         # The view moves, not the scene, which keeps its place in the room.
         lowered = SizeContainer(scene.transform(y=DOWN_TO_BASE))
         self.volume = Window(lowered.toolbar(button), presentation=Volume(VOLUME_SIZE))
-        # `on_close` runs however the room closes: by its button, or by the Digital Crown.
+        # The Digital Crown closes the room, so it needs no button; `on_close` runs then.
         self.room = Window(scene, presentation=Immersive(), on_close=self.leave)
-        # Beside a scene, other views become a panel in front of you, above eye level.
-        self.room.add(Button("Exit", action=self.room.close))
 
     def show(self) -> None:
         self.volume.show()
