@@ -3,7 +3,7 @@
 A PyPrompt demo to read as much as to run: the Sun and eight textured planets in 3D, each starting where it is today and orbiting from there.
 
 - **iPhone, iPad and Mac**: drag to look around. Tap a planet to fly to it and look around it; Overview takes you back.
-- **Vision Pro**: the solar system stands in a volume. Its Immersive button puts you inside it, at full size under the stars, and Exit brings the volume back.
+- **Vision Pro**: the solar system stands in a volume. Its Immersive button puts you inside it, at full size under the stars, and the Digital Crown brings the volume back.
 - **iPhone and iPad**: the AR button in the toolbar puts the solar system in your room, without its starry sky. The round button at the bottom resets its position: it brings it back in front of the camera.
 - **Apple Watch**: the planets move around the Sun on a flat map, as there are no 3D scenes on the watch.
 - **Home Screen**: a widget with today's planet positions, on the same map and from the same data as the 3D scene.
@@ -145,14 +145,14 @@ A window's `presentation` says how it stands on Vision Pro: `Volume()` is a 3D w
 flowchart TD
     A["Volume, 1.4 m wide"] -- "Immersive button" --> B["enter()"]
     B --> C["Sun ahead of you, full size, orbits below your eyes"]
-    C -- "Exit or the Digital Crown" --> D["on_close: leave()"]
+    C -- "Digital Crown" --> D["on_close: leave()"]
     D --> E["Back at the origin"]
     E --> A
 ```
 
 - **One scene, two windows.** A scene is only ever in one place: the window that shows it last has it. Nothing is loaded twice.
 - **Size.** A volume shrinks its scene to fit, and centers it; `transform(y=...)` moves the view down, so the flat orbits stand just above the base. The immersive scene keeps its size, so the planets have their full size there.
-- **`on_close`** runs however the immersive scene closes, so Exit and the Digital Crown both bring the volume back.
+- **`on_close`** runs however the immersive scene closes, so the Digital Crown brings the volume back without a button in the room.
 
 ### 7. The widget
 
