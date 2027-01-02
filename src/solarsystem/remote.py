@@ -56,5 +56,6 @@ class Remote:
         else:
             name, hint = self.planets[self.place].name, "Press for details · Down for the overview"
         self.caption.content.clear()
-        self.caption.content.append(Text(name).font(Font.TITLE2))
-        self.caption.content.append(Text(hint).foreground(Color.SECONDARY))
+        # White on any TV: in the light appearance, text is black, and so is space.
+        self.caption.content.append(Text(name).font(Font.TITLE2).foreground(Color.WHITE))
+        self.caption.content.append(Text(hint).foreground("#FFFFFFB0"))
