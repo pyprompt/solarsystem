@@ -8,8 +8,7 @@ comes nearer, and a drag turns it around the planet as it did around the Sun.
 It works like `orbits.py`: a `Focus` component on the solar system says what's
 in the middle, and the `FocusSystem` keeps it there, every frame.
 
-A tap picks a planet on iPhone, iPad and Mac. The Apple TV remote has nothing
-to tap with, but it moves between buttons, so there each planet has one.
+A tap picks a planet on iPhone, iPad and Mac. On Apple TV, `remote.py` does.
 
 Not in AR or on Vision Pro: there you are the camera yourself.
 """
@@ -32,7 +31,6 @@ DISTANCE = 4.0
 # A planet takes taps in a ball at least this big, in metres: the smallest
 # ones are hard to hit with a finger from the overview.
 TAP_RADIUS = 0.6
-HAS_REMOTE = platform.system() == "tvOS"
 
 
 class Focus(Component):
@@ -92,28 +90,16 @@ class CloseUp:
         )
         # Over the scene: empty until there's an overview to go back to.
         self.controls = VStack()
-        self.planet_buttons = HStack()
         for planet in PLANETS:
-            entity = require_entity(scene, planet.name)
-            if HAS_REMOTE:
-                # `planet=entity` keeps this turn's planet: the loop's variable moves on.
-                self.planet_buttons.content.append(
-                    Button(planet.name, action=lambda planet=entity: self.fly_to(planet))
-                )
-            else:
-                self.take_taps(entity)
+            self.take_taps(require_entity(scene, planet.name))
         OrbitSystem.unregister()
         FocusSystem.register()
 
     def view(self) -> View:
-        bottom = self.controls
-        if HAS_REMOTE:
-            # One row: the remote goes up only to a button right above.
-            bottom = HStack(self.planet_buttons, self.controls)
-        return self.scene.overlay(bottom.padding(40, Edges.BOTTOM), alignment=Alignment.BOTTOM)
+        return self.scene.overlay(self.controls.padding(40, Edges.BOTTOM), alignment=Alignment.BOTTOM)
 
     def fly_to(self, planet: Entity) -> None:
-        """What a tap on a planet does, or its button."""
+        """What a tap on a planet does."""
         # In AR the planets are in another scene, without this camera.
         if self.scene.find(planet.name) is None:
             return
@@ -143,16 +129,17 @@ class CloseUp:
         self.scene.camera_control = None
         start = self.solar_system.transform.translation.copy()
         self.solar_system.components.set(Focus(self.scene, self.camera, start, planet))
-        if not HAS_REMOTE:
-            # The visited planet takes no taps: from so near, its ball hides the others.
-            if self.visited is not None:
-                self.take_taps(self.visited)
-            if planet is not None:
-                planet.components.remove(TapComponent)
-                planet.components.remove(CollisionComponent)
+        # The visited planet takes no taps: from so near, its ball hides the others.
+        if self.visited is not None:
+            self.take_taps(self.visited)
+        if planet is not None:
+            planet.components.remove(TapComponent)
+            planet.components.remove(CollisionComponent)
         self.visited = planet
 
     def take_taps(self, planet: Entity) -> None:
+        if platform.system() == "tvOS":  # No taps there, and no TapComponent.
+            return
         size = planet.bounds().extents
         # The smallest side: a ring makes the box wider than the planet.
         radius = max(min(size.x, size.y, size.z) / 2, TAP_RADIUS)

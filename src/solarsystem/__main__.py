@@ -27,7 +27,11 @@ else:
         scene.add(overview_camera)
         close_up = CloseUp(scene, solar_system, overview_camera)
         content = close_up.view()
-        if ar_supported():
+        if platform.system() == "tvOS":
+            from solarsystem.remote import Remote
+
+            content = Remote(close_up).view()
+        elif ar_supported():
             placement = ARPlacement(scene, solar_system, overview_camera)
             content = with_ar_controls(placement, content, before_ar=close_up.reset)
         Window(content).show()

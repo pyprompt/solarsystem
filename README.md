@@ -3,7 +3,7 @@
 A PyPrompt demo to read as much as to run: the Sun and eight textured planets in 3D, each starting where it is today and orbiting from there.
 
 - **iPhone, iPad and Mac**: drag to look around. Tap a planet to fly to it and look around it; Overview takes you back, and the info button opens a sheet with facts about the planet.
-- **Apple TV**: move along the planets' names with the remote and press one to fly to it. Overview and info come after the names.
+- **Apple TV**: left and right on the remote fly from planet to planet, and down goes back to the overview. A press opens the facts about the planet.
 - **Vision Pro**: the solar system stands in a volume. Its Immersive button puts you inside it, at full size under the stars, and the Digital Crown brings the volume back.
 - **iPhone and iPad**: the AR button in the toolbar puts the solar system in your room, without its starry sky. The round button at the bottom resets its position: it brings it back in front of the camera.
 - **Apple Watch**: the planets move around the Sun on a flat map, as there are no 3D scenes on the watch.
@@ -29,6 +29,7 @@ For the widget, run the project once, then long-press the Home Screen, add the P
 | [`src/solarsystem/scene.py`](src/solarsystem/scene.py) | Loads the models, marks the sky, gives each planet an orbit. |
 | [`src/solarsystem/orbits.py`](src/solarsystem/orbits.py) | The `Orbit` component and the `OrbitSystem` that moves the planets. |
 | [`src/solarsystem/close_up.py`](src/solarsystem/close_up.py) | Pick a planet: the camera flies to it and stays with it, and back. |
+| [`src/solarsystem/remote.py`](src/solarsystem/remote.py) | The Apple TV remote: from planet to planet with left and right. |
 | [`src/solarsystem/details.py`](src/solarsystem/details.py) | The sheet with a planet's details. |
 | [`src/solarsystem/facts.py`](src/solarsystem/facts.py) | The facts in that sheet, from NASA. |
 | [`src/solarsystem/ar.py`](src/solarsystem/ar.py) | Into AR and back: size and place. |

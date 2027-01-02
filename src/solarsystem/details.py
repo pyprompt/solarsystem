@@ -33,7 +33,8 @@ class DetailsSheet:
         )
         # It brings its own way to close: a button on iPhone and iPad, the
         # window's on a Mac, and Back on the Apple TV remote.
-        self.window = Window(content, sheet=True)
+        self.window = Window(content, sheet=True, on_close=self.closed)
+        self.is_open = False
 
     def show(self, planet: str) -> None:
         facts = FACTS[planet]
@@ -46,3 +47,7 @@ class DetailsSheet:
         self.moons.text = facts.moons
         self.temperature.text = facts.temperature
         self.window.show()
+        self.is_open = True
+
+    def closed(self) -> None:
+        self.is_open = False
