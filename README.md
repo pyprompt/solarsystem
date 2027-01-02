@@ -3,7 +3,7 @@
 A PyPrompt demo to read as much as to run: the Sun and eight textured planets in 3D, each starting where it is today and orbiting from there.
 
 - **iPhone, iPad and Mac**: drag to look around. Tap a planet to fly to it and look around it; Overview takes you back, and the info button opens a sheet with facts about the planet.
-- **Apple TV**: move along the planets' names with the remote and press one to fly to it. Overview and info are above the names.
+- **Apple TV**: move along the planets' names with the remote and press one to fly to it. Overview and info come after the names.
 - **Vision Pro**: the solar system stands in a volume. Its Immersive button puts you inside it, at full size under the stars, and the Digital Crown brings the volume back.
 - **iPhone and iPad**: the AR button in the toolbar puts the solar system in your room, without its starry sky. The round button at the bottom resets its position: it brings it back in front of the camera.
 - **Apple Watch**: the planets move around the Sun on a flat map, as there are no 3D scenes on the watch.

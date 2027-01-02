@@ -30,7 +30,7 @@ FLIGHT_TIME = 1.6  # Seconds.
 # How far the camera stays from a planet, for each metre of the planet's size.
 DISTANCE = 4.0
 # A planet takes taps in a ball at least this big, in metres: the smallest
-# ones are hard to hit with a finger, seen from 38 m away.
+# ones are hard to hit with a finger from the overview.
 TAP_RADIUS = 0.6
 HAS_REMOTE = platform.system() == "tvOS"
 
@@ -106,8 +106,11 @@ class CloseUp:
         FocusSystem.register()
 
     def view(self) -> View:
-        bottom = VStack(self.controls, self.planet_buttons).padding(40, Edges.BOTTOM)
-        return self.scene.overlay(bottom, alignment=Alignment.BOTTOM)
+        bottom = self.controls
+        if HAS_REMOTE:
+            # One row: the remote goes up only to a button right above.
+            bottom = HStack(self.planet_buttons, self.controls)
+        return self.scene.overlay(bottom.padding(40, Edges.BOTTOM), alignment=Alignment.BOTTOM)
 
     def fly_to(self, planet: Entity) -> None:
         """What a tap on a planet does, or its button."""

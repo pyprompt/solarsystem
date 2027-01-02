@@ -6,6 +6,7 @@ one binary `.usd` file for each. Python adds behaviour and an optional
 camera for the windowed overview.
 """
 
+import platform
 from math import cos, radians, sin
 from pathlib import Path
 
@@ -17,8 +18,11 @@ from solarsystem.planets import PLANETS, longitude, now
 
 ASSETS = Path(__file__).resolve().parents[1] / "assets"
 USD_SCENE = ASSETS / "SolarSystem.usda"
-# Where the camera starts: 38 m from the Sun, 20° above the orbits.
-OVERVIEW = Vector3(0, 38 * sin(radians(20)), 38 * cos(radians(20)))
+# How far from the Sun the camera starts, in metres, to have every orbit in
+# view. An upright iPhone is narrow, so there it has to stand further back.
+OVERVIEW_DISTANCE = 18 if platform.system() in ("Darwin", "tvOS") else 38
+# Where that is: 20° above the orbits.
+OVERVIEW = Vector3(0, sin(radians(20)), cos(radians(20))) * OVERVIEW_DISTANCE
 
 
 def build_scene() -> tuple[Scene, Entity]:
