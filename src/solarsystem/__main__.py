@@ -11,6 +11,7 @@ if platform.system() == "watchOS":
     Window(content).show()
 else:
     from solarsystem.ar import ARPlacement
+    from solarsystem.close_up import CloseUp
     from solarsystem.scene import build_scene, make_overview_camera
     from solarsystem.toolbar import ar_supported, with_ar_controls
 
@@ -24,13 +25,9 @@ else:
     else:
         overview_camera = make_overview_camera()
         scene.add(overview_camera)
-        content = scene
-        if platform.system() != "tvOS":  # Its remote can't tap a planet.
-            from solarsystem.close_up import CloseUp
-
-            close_up = CloseUp(scene, solar_system, overview_camera)
-            content = close_up.view()
-            if ar_supported():
-                placement = ARPlacement(scene, solar_system, overview_camera)
-                content = with_ar_controls(placement, content, before_ar=close_up.reset)
+        close_up = CloseUp(scene, solar_system, overview_camera)
+        content = close_up.view()
+        if ar_supported():
+            placement = ARPlacement(scene, solar_system, overview_camera)
+            content = with_ar_controls(placement, content, before_ar=close_up.reset)
         Window(content).show()

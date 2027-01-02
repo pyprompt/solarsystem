@@ -1,4 +1,4 @@
-"""Tap a planet: the camera flies to it, and stays with it on its orbit.
+"""Pick a planet: the camera flies to it, and stays with it on its orbit.
 
 The scene's `camera_control` lets a drag turn the camera around the middle of
 the scene, where the Sun is. So the camera doesn't follow a planet: the whole
@@ -8,16 +8,20 @@ comes nearer, and a drag turns it around the planet as it did around the Sun.
 It works like `orbits.py`: a `Focus` component on the solar system says what's
 in the middle, and the `FocusSystem` keeps it there, every frame.
 
-Only on iPhone, iPad and Mac, and not in AR: there and on Vision Pro you are
-the camera yourself.
+A tap picks a planet on iPhone, iPad and Mac. The Apple TV remote has nothing
+to tap with, but it moves between buttons, so there each planet has one.
+
+Not in AR or on Vision Pro: there you are the camera yourself.
 """
 
+import platform
 from math import cos, pi
 
 from scenes import CameraControl, Component, Entity, Scene, SceneContext, Vector3
 from scenes.components import CollisionComponent, ShapeResource, TapComponent
-from views import Alignment, Button, Edges, View, VStack
+from views import Alignment, Button, Edges, HStack, Image, View, VStack
 
+from solarsystem.details import DetailsSheet
 from solarsystem.orbits import OrbitSystem
 from solarsystem.planets import PLANETS
 from solarsystem.scene import OVERVIEW, require_entity, reset_overview_camera
@@ -28,6 +32,7 @@ DISTANCE = 4.0
 # A planet takes taps in a ball at least this big, in metres: the smallest
 # ones are hard to hit with a finger, seen from 38 m away.
 TAP_RADIUS = 0.6
+HAS_REMOTE = platform.system() == "tvOS"
 
 
 class Focus(Component):
@@ -73,37 +78,54 @@ class FocusSystem(OrbitSystem):
 
 
 class CloseUp:
-    """Flies the overview camera to the planet you tap, and back."""
+    """Flies the overview camera to the planet you pick, and back."""
 
     def __init__(self, scene: Scene, solar_system: Entity, camera: Entity) -> None:
         self.scene = scene
         self.solar_system = solar_system
         self.camera = camera
+        self.details = DetailsSheet()
+        self.visited: Entity | None = None
+        self.planet_controls = HStack(
+            Button("Overview", action=self.show_overview),
+            Button(Image.system("info.circle"), action=self.show_details),
+        )
         # Over the scene: empty until there's an overview to go back to.
         self.controls = VStack()
-        self.overview_button = Button("Overview", action=self.show_overview).padding(40, Edges.BOTTOM)
-        self.visited: Entity | None = None
+        self.planet_buttons = HStack()
         for planet in PLANETS:
-            self.take_taps(require_entity(scene, planet.name))
+            entity = require_entity(scene, planet.name)
+            if HAS_REMOTE:
+                # `planet=entity` keeps this turn's planet: the loop's variable moves on.
+                self.planet_buttons.content.append(
+                    Button(planet.name, action=lambda planet=entity: self.fly_to(planet))
+                )
+            else:
+                self.take_taps(entity)
         OrbitSystem.unregister()
         FocusSystem.register()
 
     def view(self) -> View:
-        return self.scene.overlay(self.controls, alignment=Alignment.BOTTOM)
+        bottom = VStack(self.controls, self.planet_buttons).padding(40, Edges.BOTTOM)
+        return self.scene.overlay(bottom, alignment=Alignment.BOTTOM)
 
     def fly_to(self, planet: Entity) -> None:
-        """What a tap on a planet does."""
+        """What a tap on a planet does, or its button."""
         # In AR the planets are in another scene, without this camera.
         if self.scene.find(planet.name) is None:
             return
         self.focus(planet)
         # Changed in place, as a stack's `content` can't be replaced.
         self.controls.content.clear()
-        self.controls.content.append(self.overview_button)
+        self.controls.content.append(self.planet_controls)
 
     def show_overview(self) -> None:
         self.focus(None)
         self.controls.content.clear()
+
+    def show_details(self) -> None:
+        if self.visited is not None:
+            self.details.show(self.visited.name)
 
     def reset(self) -> None:
         """The overview at once, as it was when the window opened."""
@@ -118,12 +140,13 @@ class CloseUp:
         self.scene.camera_control = None
         start = self.solar_system.transform.translation.copy()
         self.solar_system.components.set(Focus(self.scene, self.camera, start, planet))
-        # The visited planet takes no taps: from so near, its ball hides the others.
-        if self.visited is not None:
-            self.take_taps(self.visited)
-        if planet is not None:
-            planet.components.remove(TapComponent)
-            planet.components.remove(CollisionComponent)
+        if not HAS_REMOTE:
+            # The visited planet takes no taps: from so near, its ball hides the others.
+            if self.visited is not None:
+                self.take_taps(self.visited)
+            if planet is not None:
+                planet.components.remove(TapComponent)
+                planet.components.remove(CollisionComponent)
         self.visited = planet
 
     def take_taps(self, planet: Entity) -> None:
