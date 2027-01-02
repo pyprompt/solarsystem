@@ -2,7 +2,8 @@
 
 The numbers are from NASA's Planetary Fact Sheet
 (https://nssdc.gsfc.nasa.gov/planetary/factsheet/), with days and years turned
-into the unit that's easiest to picture. New moons are still being found, so
+into the unit that's easiest to picture. A year is once around the Sun, which
+the sheet calls the sidereal orbit period. New moons are still being found, so
 their numbers are from NASA's pages about each planet's moons
 (https://science.nasa.gov/solar-system/moons/), as of August 2026.
 
@@ -26,35 +27,51 @@ class Facts:
 
 FACTS = {
     "Mercury": Facts(
-        "A day here, from one noon to the next, lasts two of its years.",
-        "4,879 km", "57.9 million km", "176 Earth days", "88 Earth days", "None", "167 °C",
+        story="A day here, from one noon to the next, lasts two of its years.",
+        diameter="4,879 km", distance="57.9 million km",
+        day="176 Earth days", year="88 Earth days",
+        moons="None", temperature="167 °C",
     ),
     "Venus": Facts(
-        "It spins backwards, so the Sun rises in the west.",
-        "12,104 km", "108.2 million km", "117 Earth days", "225 Earth days", "None", "464 °C",
+        story="It spins backwards, so the Sun rises in the west.",
+        diameter="12,104 km", distance="108.2 million km",
+        day="117 Earth days", year="225 Earth days",
+        moons="None", temperature="464 °C",
     ),
     "Earth": Facts(
-        "The only place we know of where anything lives.",
-        "12,756 km", "149.6 million km", "24 hours", "365.2 days", "1", "15 °C",
+        story="The only place we know of where anything lives.",
+        diameter="12,756 km", distance="149.6 million km",
+        day="24 hours", year="365.3 days",
+        moons="1", temperature="15 °C",
     ),
     "Mars": Facts(
-        "Its volcano Olympus Mons is more than twice as high as Mount Everest.",
-        "6,792 km", "228 million km", "24.7 hours", "687 Earth days", "2", "-65 °C",
+        story="Its volcano Olympus Mons is more than twice as high as Mount Everest.",
+        diameter="6,792 km", distance="228 million km",
+        day="24.7 hours", year="687 Earth days",
+        moons="2", temperature="-65 °C",
     ),
     "Jupiter": Facts(
-        "Its Great Red Spot is a storm wider than the Earth.",
-        "142,984 km", "778.5 million km", "9.9 hours", "11.9 Earth years", "115", "-110 °C",
+        story="Its Great Red Spot is a storm wider than the Earth.",
+        diameter="142,984 km", distance="778.5 million km",
+        day="9.9 hours", year="11.9 Earth years",
+        moons="115", temperature="-110 °C",
     ),
     "Saturn": Facts(
-        "It's less dense than water: in a big enough bath, it would float.",
-        "120,536 km", "1,432 million km", "10.7 hours", "29.4 Earth years", "293", "-140 °C",
+        story="It's less dense than water: in a big enough bath, it would float.",
+        diameter="120,536 km", distance="1,432 million km",
+        day="10.7 hours", year="29.4 Earth years",
+        moons="293", temperature="-140 °C",
     ),
     "Uranus": Facts(
-        "It lies on its side, and rolls around the Sun like a ball.",
-        "51,118 km", "2,867 million km", "17.2 hours", "83.7 Earth years", "29", "-195 °C",
+        story="It lies on its side, and rolls around the Sun like a ball.",
+        diameter="51,118 km", distance="2,867 million km",
+        day="17.2 hours", year="84 Earth years",
+        moons="29", temperature="-195 °C",
     ),
     "Neptune": Facts(
-        "It was found with mathematics: its pull on Uranus gave it away.",
-        "49,528 km", "4,515 million km", "16.1 hours", "163.7 Earth years", "16", "-200 °C",
+        story="It was found with mathematics: its pull on Uranus gave it away.",
+        diameter="49,528 km", distance="4,515 million km",
+        day="16.1 hours", year="164.8 Earth years",
+        moons="16", temperature="-200 °C",
     ),
 }

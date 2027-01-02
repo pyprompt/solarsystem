@@ -4,6 +4,8 @@ There's one sheet for all planets. Its views are declared once, with no text
 in them, and `show` fills in the planet's: the same idea as in `toolbar.py`.
 """
 
+import platform
+
 from views import Form, HStack, Section, Spacer, Text, Window
 
 from solarsystem.facts import FACTS
@@ -46,8 +48,11 @@ class DetailsSheet:
         self.year.text = facts.year
         self.moons.text = facts.moons
         self.temperature.text = facts.temperature
-        self.window.show()
-        self.is_open = True
+        # A second press while it's open would show a second sheet. On a Mac it's
+        # a window, which `show` brings to the front.
+        if not self.is_open or platform.system() == "Darwin":
+            self.is_open = True
+            self.window.show()
 
     def closed(self) -> None:
         self.is_open = False
